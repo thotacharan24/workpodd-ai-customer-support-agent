@@ -29,4 +29,6 @@ jobs:
           git add frontend/package.json frontend/package-lock.json
           git add -u .github/next-security-upgrade.trigger
           git commit -m "chore: upgrade Next.js to patched 15.5.31"
+          git fetch origin vercel-multiservice-deployment
+          git rebase FETCH_HEAD
           git push origin HEAD:vercel-multiservice-deployment
