@@ -9,11 +9,9 @@ import { TopNav } from "@/components/ui/nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { ChatBubble } from "@/components/ui/chat-bubble";
 import { DecisionCard } from "@/components/ui/decision-card";
 import { Timeline } from "@/components/ui/timeline";
-import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { Send, Copy, Check } from "lucide-react";
 
 const sampleScenarios = [
@@ -60,54 +58,76 @@ export default function ChatPage() {
     onSuccess: (data) => {
       setMessages((prev) => [
         ...prev,
-        {
-          role: "assistant",
-          content: JSON.stringify(data, null, 2),
-        },
+        { role: "assistant", content: JSON.stringify(data, null, 2) },
+      ]);
+    },
+    onError: (error) => {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: `Error: ${error.message}` },
       ]);
     },
   });
 
+  const chatMutation = useMutation<
+    RefundDecision,
+    Error,
+    { customer_id: string; message: string }
+  >({
+    mutationFn: postChat,
+    onSuccess: (data) => {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: JSON.stringify(data, null, 2) },
+      ]);
+    },
+    onError: (error) => {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: `Error: ${error.message}` },
+      ]);
+    },
+  });
+
+  const isPending = mutation.isPending || chatMutation.isPending;
+
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    // If messageText provided, treat as free chat to /chat
+
+    // If a customer and message are provided, use the free-form chat endpoint.
     if (messageText.trim() && customerId.trim()) {
       setMessages((prev) => [
         ...prev,
         { role: "user", content: `${customerId}: ${messageText}` },
       ]);
-      mutation.mutateAsync = undefined; // keep types happy
-      postChat({ customer_id: customerId.trim(), message: messageText.trim() })
-        .then((data) => {
-          setMessages((prev) => [
-            ...prev,
-            { role: "assistant", content: JSON.stringify(data, null, 2) },
-          ]);
-        })
-        .catch((err) => {
-          setMessages((prev) => [
-            ...prev,
-            { role: "assistant", content: `Error: ${err.message}` },
-          ]);
-        });
+      chatMutation.mutate({
+        customer_id: customerId.trim(),
+        message: messageText.trim(),
+      });
       return;
     }
 
     if (!orderId.trim()) return;
 
-    // Add user message (order-based refund)
     setMessages((prev) => [
       ...prev,
       { role: "user", content: `Process refund for order: ${orderId}` },
     ]);
-
-    // Call API
-    mutation.mutate({ orderId });
+    mutation.mutate({ orderId: orderId.trim() });
   }
 
-  const latestDecision = messages.length > 0 && messages[messages.length - 1]?.role === "assistant"
-    ? JSON.parse(messages[messages.length - 1].content)
-    : null;
+  const lastAssistantMessage = [...messages]
+    .reverse()
+    .find((message) => message.role === "assistant");
+
+  let latestDecision: RefundDecision | null = null;
+  if (lastAssistantMessage) {
+    try {
+      latestDecision = JSON.parse(lastAssistantMessage.content) as RefundDecision;
+    } catch {
+      // Plain-text error messages are shown in the chat but have no decision card.
+    }
+  }
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
@@ -115,13 +135,11 @@ export default function ChatPage() {
 
       <div className="mx-auto max-w-6xl px-6 py-8">
         <div className="grid gap-8 lg:grid-cols-[1fr_400px]">
-          {/* Main Chat Area */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="glass-card flex flex-col h-[600px]"
           >
-            {/* Chat Header */}
             <div className="border-b border-slate-700/50 px-6 py-4">
               <h2 className="text-xl font-semibold text-white">
                 Refund Request Assistant
@@ -131,7 +149,6 @@ export default function ChatPage() {
               </p>
             </div>
 
-            {/* Messages Area */}
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {messages.length === 0 ? (
                 <div className="flex items-center justify-center h-full text-center">
@@ -149,55 +166,48 @@ export default function ChatPage() {
                   {messages.map((msg, idx) => (
                     <ChatBubble
                       key={idx}
-                      message={
-                        msg.role === "user"
-                          ? msg.content
-                          : "Processing request..."
-                      }
+                      message={msg.content}
                       isUser={msg.role === "user"}
                     />
                   ))}
-                  {mutation.isPending && (
-                    <ChatBubble
-                      message=""
-                      isUser={false}
-                      isLoading={true}
-                    />
+                  {isPending && (
+                    <ChatBubble message="" isUser={false} isLoading={true} />
                   )}
                   <div ref={messagesEndRef} />
                 </>
               )}
             </div>
 
-            {/* Input Area */}
             <div className="border-t border-slate-700/50 p-6">
               <form onSubmit={handleSubmit} className="flex gap-3">
-                  <div className="flex-1 space-y-2">
+                <div className="flex-1 space-y-2">
+                  <Input
+                    value={orderId}
+                    onChange={(e) => setOrderId(e.target.value)}
+                    placeholder="Enter order ID (e.g., ORD-APPROVED-001)..."
+                    disabled={isPending}
+                    className="w-full bg-slate-900/50 border-slate-600 text-white placeholder-slate-500"
+                  />
+                  <div className="flex gap-2">
                     <Input
-                      value={orderId}
-                      onChange={(e) => setOrderId(e.target.value)}
-                      placeholder="Enter order ID (e.g., ORD-APPROVED-001)..."
-                      disabled={mutation.isPending}
-                      className="w-full bg-slate-900/50 border-slate-600 text-white placeholder-slate-500"
+                      value={customerId}
+                      onChange={(e) => setCustomerId(e.target.value)}
+                      placeholder="Customer ID (for chat)"
+                      disabled={isPending}
+                      className="w-1/3 bg-slate-900/50 border-slate-600 text-white placeholder-slate-500"
                     />
-                    <div className="flex gap-2">
-                      <Input
-                        value={customerId}
-                        onChange={(e) => setCustomerId(e.target.value)}
-                        placeholder="Customer ID (for chat)"
-                        className="w-1/3 bg-slate-900/50 border-slate-600 text-white placeholder-slate-500"
-                      />
-                      <Textarea
-                        value={messageText}
-                        onChange={(e) => setMessageText(e.target.value)}
-                        placeholder="Optional: enter free-form chat message"
-                        className="w-2/3 bg-slate-900/50 border-slate-600 text-white placeholder-slate-500"
-                      />
-                    </div>
+                    <Textarea
+                      value={messageText}
+                      onChange={(e) => setMessageText(e.target.value)}
+                      placeholder="Optional: enter free-form chat message"
+                      disabled={isPending}
+                      className="w-2/3 bg-slate-900/50 border-slate-600 text-white placeholder-slate-500"
+                    />
                   </div>
+                </div>
                 <Button
                   type="submit"
-                    disabled={mutation.isPending || (!orderId.trim() && !(customerId.trim() && messageText.trim()))}
+                  disabled={isPending || (!orderId.trim() && !(customerId.trim() && messageText.trim()))}
                   className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
                 >
                   <Send size={18} />
@@ -206,9 +216,7 @@ export default function ChatPage() {
             </div>
           </motion.div>
 
-          {/* Sidebar */}
           <div className="space-y-6">
-            {/* Quick Scenarios */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -233,7 +241,6 @@ export default function ChatPage() {
               </div>
             </motion.div>
 
-            {/* Decision Display */}
             {latestDecision && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -258,9 +265,7 @@ export default function ChatPage() {
                     </p>
                     <button
                       onClick={() => {
-                        navigator.clipboard.writeText(
-                          latestDecision.explanation
-                        );
+                        navigator.clipboard.writeText(latestDecision!.explanation);
                         setCopied(true);
                         setTimeout(() => setCopied(false), 2000);
                       }}
@@ -283,7 +288,6 @@ export default function ChatPage() {
           </div>
         </div>
 
-        {/* Timeline Section */}
         {latestDecision && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -291,15 +295,15 @@ export default function ChatPage() {
             className="mt-8"
           >
             <Timeline
-              steps={latestDecision.steps?.map((step, idx) => ({
-                id: String(idx + 1),
-                label: step.step,
-                status: "completed",
-                detail: step.detail,
-                latency: 0,
-              })) || []}
-            />
-              ]}
+              steps={
+                latestDecision.steps?.map((step, idx) => ({
+                  id: String(idx + 1),
+                  label: step.step,
+                  status: "completed",
+                  detail: step.detail,
+                  latency: 0,
+                })) || []
+              }
             />
           </motion.div>
         )}
