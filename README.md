@@ -141,35 +141,30 @@ Admin Dashboard
 
 ```text
 workpodd-ai-customer-support-agent/
-
-backend/
-│
-├── app/
-├── database/
-├── models/
-├── services/
-├── policy.txt
-└── main.py
-
-frontend/
-│
-├── app/
-├── components/
-├── dashboard/
-└── services/
-
-refund-agent/
-│
-├── pages/
-├── components/
-└── lib/
-
-docs/
-└── screenshots/
-
-README.md
-docker-compose.yml
-.env.example
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── database.py
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   ├── agent.py
+│   │   ├── tools.py
+│   │   └── policy.txt
+│   ├── tests/
+│   ├── requirements.txt
+│   └── Dockerfile
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── lib/
+│   ├── types.ts
+│   └── package.json
+├── refund-agent/       # Separate application; not in the Vercel deployment
+├── docs/
+├── vercel.json
+├── docker-compose.yml
+├── VERCEL_DEPLOYMENT.md
+└── README.md
 ```
 
 ---
