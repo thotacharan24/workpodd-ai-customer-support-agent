@@ -191,7 +191,7 @@ Create a `.env` file:
 ```env
 OPENAI_API_KEY=your_openai_api_key
 
-NEXT_PUBLIC_API_URL=http://localhost:8000
+OPENAI_MODEL=gpt-4o-mini
 ```
 
 ---
