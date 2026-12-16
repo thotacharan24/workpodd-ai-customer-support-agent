@@ -26,7 +26,7 @@ Docker Compose sets `BACKEND_URL=http://backend:8000` for the frontend container
 
 ## Important production data warning
 
-The current backend defaults to SQLite (`sqlite:///./workpodd_refunds.db`). A serverless deployment's local filesystem should not be treated as durable shared storage. Before using this deployment for real customer/refund data, move the database to a managed persistent database and verify the backend database engine configuration supports that database. The current backend database module always supplies SQLite-specific `check_same_thread` connection arguments, so that code also needs adjustment before switching to PostgreSQL.
+The backend defaults to SQLite (`sqlite:///./workpodd_refunds.db`) for local development. Vercel's serverless filesystem is not durable shared storage, so configure a managed persistent PostgreSQL database before using this deployment for real customer/refund data. The database engine now applies SQLite-only connection arguments conditionally and the PostgreSQL driver is included. Set the backend service's `DATABASE_URL` to the connection string supplied by your database provider; do not commit credentials to Git.
 
 ## Deployment status
 
