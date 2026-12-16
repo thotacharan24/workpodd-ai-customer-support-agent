@@ -10,7 +10,7 @@ This repository is configured for a two-service Vercel deployment:
 
 The browser calls same-origin paths such as `/api/customers`, `/api/metrics`, `/api/logs`, `/api/refund`, and `/api/chat`.
 
-The Next.js catch-all route at `frontend/app/api/[...path]/route.ts` forwards those requests server-side to the private FastAPI service using the runtime-injected `BACKEND_URL` binding. The backend has no public rewrite.
+The Next.js catch-all route at `frontend/app/api/[...path]/route.ts` forwards those requests server-side to the private FastAPI service using the runtime-injected `BACKEND_URL` binding. The proxy allowlists only `GET /customers`, `GET /metrics`, `GET /logs`, `POST /refund`, and `POST /chat`; administrative endpoints such as `/seed` are not exposed. The backend has no public rewrite.
 
 ## Vercel service configuration
 
@@ -25,6 +25,10 @@ Do not manually create a Vercel environment variable named `BACKEND_URL`; Vercel
 Start FastAPI on port 8000, then start Next.js from the `frontend` directory. For ordinary local Next.js development, set `BACKEND_URL=http://localhost:8000` in `frontend/.env.local`. For local multi-service development, use `vercel dev` after configuring the Vercel project.
 
 Docker Compose sets `BACKEND_URL=http://backend:8000` for the frontend container.
+
+## Frontend security baseline
+
+The frontend is pinned to Next.js `15.5.31`, the patched 15.x release available for the December 2026 security update. Keep the framework on a patched supported release before production deployments.
 
 ## Important production data warning
 
