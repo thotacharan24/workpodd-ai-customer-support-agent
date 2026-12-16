@@ -21,7 +21,13 @@ jobs:
           node-version: "20"
       - name: Apply compatible npm security fixes
         working-directory: frontend
-        run: npm audit fix
+        run: |
+          npm audit fix || true
+          npm pkg set devDependencies.postcss='^8.5.23'
+          npm pkg set overrides.postcss='^8.5.23'
+          npm install
+          npm audit --json > /tmp/frontend-npm-audit.json || true
+          node -e 'const a=require("/tmp/frontend-npm-audit.json"); console.log(JSON.stringify({vulnerabilities:a.metadata?.vulnerabilities, packages:Object.entries(a.vulnerabilities || {}).map(([name, item]) => ({name, severity:item.severity, range:item.range, fixAvailable:item.fixAvailable}))}, null, 2))'
       - name: Commit updated frontend lockfile
         run: |
           rm .github/npm-audit-fix.trigger
