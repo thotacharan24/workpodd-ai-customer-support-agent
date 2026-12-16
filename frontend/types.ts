@@ -23,7 +23,7 @@ export interface ReasoningStep {
 export interface RefundDecision {
   request_id: string;
   customer_id: string;
-  decision: string;
+  decision: "approved" | "denied" | "escalated";
   explanation: string;
   steps: ReasoningStep[];
   escalated: boolean;
