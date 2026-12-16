@@ -17,23 +17,23 @@ import { Send, Copy, Check } from "lucide-react";
 const sampleScenarios = [
   {
     label: "✓ Approved (Recent)",
-    orderId: "ORD-APPROVED-001",
-    desc: "Valid refund within window",
+    orderId: "ORD-C001",
+    desc: "Eligible recent purchase",
   },
   {
-    label: "✗ Denied (Digital)",
-    orderId: "ORD-DENIED-DIGITAL-001",
-    desc: "Digital product policy",
+    label: "✗ Denied (Expired)",
+    orderId: "ORD-C010",
+    desc: "Outside the refund window",
   },
   {
     label: "✗ Denied (Fraud)",
-    orderId: "ORD-DENIED-FRAUD-001",
+    orderId: "ORD-C015",
     desc: "High fraud score",
   },
   {
-    label: "✓ Approved (Defective)",
-    orderId: "ORD-DEFECTIVE-001",
-    desc: "Defective product exception",
+    label: "✗ Denied (High Fraud)",
+    orderId: "ORD-DENIED-FRAUD-001",
+    desc: "Fraud-risk customer account",
   },
 ];
 
