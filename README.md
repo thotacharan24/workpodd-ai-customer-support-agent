@@ -235,8 +235,13 @@ This creates:
 
 # Running Frontend
 
+Start the main Next.js frontend in a second terminal:
+
 ```bash
-cd refund-agent
+cd frontend
+
+# For local development, create .env.local with:
+# BACKEND_URL=http://localhost:8000
 
 npm install
 
@@ -248,6 +253,10 @@ Frontend URL:
 ```text
 http://localhost:3000
 ```
+
+The browser calls same-origin `/api/*` routes. The Next.js route handler forwards these requests to FastAPI using the server-only `BACKEND_URL` environment variable.
+
+The `refund-agent/` directory is a separate Next.js application and is not part of the two-service Vercel deployment described in [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md).
 
 ---
 
