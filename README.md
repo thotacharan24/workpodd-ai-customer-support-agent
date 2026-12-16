@@ -141,35 +141,30 @@ Admin Dashboard
 
 ```text
 workpodd-ai-customer-support-agent/
-
-backend/
-│
-├── app/
-├── database/
-├── models/
-├── services/
-├── policy.txt
-└── main.py
-
-frontend/
-│
-├── app/
-├── components/
-├── dashboard/
-└── services/
-
-refund-agent/
-│
-├── pages/
-├── components/
-└── lib/
-
-docs/
-└── screenshots/
-
-README.md
-docker-compose.yml
-.env.example
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── database.py
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   ├── agent.py
+│   │   ├── tools.py
+│   │   └── policy.txt
+│   ├── tests/
+│   ├── requirements.txt
+│   └── Dockerfile
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── lib/
+│   ├── types.ts
+│   └── package.json
+├── refund-agent/       # Separate application; not in the Vercel deployment
+├── docs/
+├── vercel.json
+├── docker-compose.yml
+├── VERCEL_DEPLOYMENT.md
+└── README.md
 ```
 
 ---
@@ -191,7 +186,7 @@ Create a `.env` file:
 ```env
 OPENAI_API_KEY=your_openai_api_key
 
-NEXT_PUBLIC_API_URL=http://localhost:8000
+OPENAI_MODEL=gpt-4o-mini
 ```
 
 ---
@@ -235,8 +230,13 @@ This creates:
 
 # Running Frontend
 
+Start the main Next.js frontend in a second terminal:
+
 ```bash
-cd refund-agent
+cd frontend
+
+# For local development, create .env.local with:
+# BACKEND_URL=http://localhost:8000
 
 npm install
 
@@ -248,6 +248,10 @@ Frontend URL:
 ```text
 http://localhost:3000
 ```
+
+The browser calls same-origin `/api/*` routes. The Next.js route handler forwards these requests to FastAPI using the server-only `BACKEND_URL` environment variable.
+
+The `refund-agent/` directory is a separate Next.js application and is not part of the two-service Vercel deployment described in [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md).
 
 ---
 

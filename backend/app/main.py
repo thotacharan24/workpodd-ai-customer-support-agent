@@ -1,6 +1,10 @@
 from fastapi import FastAPI, Depends
 from dotenv import load_dotenv
 import os
+
+# Load local environment before importing the module that creates the DB engine.
+load_dotenv()
+
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from .database import engine, Base, SessionLocal
@@ -24,9 +28,6 @@ app = FastAPI(
     description="AI-powered customer support for e-commerce refunds with decision logging and audit-ready workflows.",
     version="1.0.0",
 )
-
-# Load environment variables from a .env file if present (OPENAI_API_KEY etc.)
-load_dotenv()
 
 origins = [
     "http://localhost",
