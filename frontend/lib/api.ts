@@ -1,7 +1,8 @@
 import { Customer, Metrics, RefundDecision, LogEntry } from "../types";
 
-// Connect to refund-agent service (primary backend)
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// Browser requests stay same-origin. The Next.js API route proxies them to
+// the private FastAPI service using BACKEND_URL on the server.
+const API_BASE = "/api";
 
 export async function fetchCustomers(): Promise<Customer[]> {
   const res = await fetch(`${API_BASE}/customers`);
