@@ -14,9 +14,11 @@ The Next.js catch-all route at `frontend/app/api/[...path]/route.ts` forwards th
 
 ## Vercel service configuration
 
+Before the first deployment, set the Vercel project's Framework Preset to **Services** in Project Settings → Build & Deployment. Vercel only applies the `services` configuration when this project-level framework setting is enabled.
+
 The repository-root `vercel.json` declares the `backend` service with ASGI entrypoint `app.main:app`, declares the `frontend` service, binds `frontend` to `backend` as `BACKEND_URL`, and routes public requests to `frontend`.
 
-Do not manually create a Vercel environment variable named `BACKEND_URL`; Vercel injects it from the service binding. Configure the backend's required secrets (including `OPENAI_API_KEY`) in the appropriate Vercel environment for the backend service.
+Do not manually create a Vercel environment variable named `BACKEND_URL`; Vercel injects it from the service binding. Configure the backend's required secrets (including `OPENAI_API_KEY`) and the managed database `DATABASE_URL` in the backend service's environment.
 
 ## Local development
 
