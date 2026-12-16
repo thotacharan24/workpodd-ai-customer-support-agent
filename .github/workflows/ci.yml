@@ -42,6 +42,11 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+      - name: Report frontend dependency vulnerabilities
+        working-directory: frontend
+        run: |
+          npm audit --json > /tmp/frontend-npm-audit.json || true
+          node -e 'const a=require("/tmp/frontend-npm-audit.json"); console.log(JSON.stringify({vulnerabilities:a.metadata?.vulnerabilities, packages:Object.entries(a.vulnerabilities || {}).map(([name, item]) => ({name, severity:item.severity, range:item.range, fixAvailable:item.fixAvailable}))}, null, 2))'
       - name: Build public frontend
         working-directory: frontend
         run: npm run build
